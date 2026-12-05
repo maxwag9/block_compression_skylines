@@ -43,7 +43,7 @@ ddsfile = "0.6"
 half = "2"
 image = { version = "0.25", default-features = false }
 pollster = "1"
-wgpu = { version = "30", default-features = false }
+wgpu = { version = "31", default-features = false }
 
 [package.metadata.docs.rs]
 features = ["bc6h", "bc7", "half"]

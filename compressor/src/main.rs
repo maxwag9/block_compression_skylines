@@ -12,17 +12,7 @@ use bytemuck::cast_slice;
 use ddsfile::{AlphaMode, D3D10ResourceDimension, Dds, DxgiFormat, NewDxgiParams};
 use image::ImageReader;
 use pollster::block_on;
-use wgpu::{
-    util::{DeviceExt, TextureDataOrder},
-    wgt::{Dx12SwapchainKind, Dx12UseFrameLatencyWaitableObject},
-    BackendOptions, Backends, Buffer, BufferDescriptor, BufferUsages, CommandEncoderDescriptor,
-    ComputePassDescriptor, ComputePassTimestampWrites, Device, DeviceDescriptor,
-    Dx12BackendOptions, Dx12Compiler, Error, ExperimentalFeatures, Extent3d, Features,
-    ForceShaderModelToken, GlBackendOptions, Instance, InstanceDescriptor, InstanceFlags, MapMode,
-    MemoryHints, NoopBackendOptions, PollType, PowerPreference, QueryType, Queue, Texture,
-    TextureDescriptor, TextureDimension, TextureFormat, TextureUsages, TextureViewDescriptor,
-    Trace,
-};
+use wgpu::{util::{DeviceExt, TextureDataOrder}, wgt::{Dx12SwapchainKind, Dx12UseFrameLatencyWaitableObject}, BackendOptions, Backends, Buffer, BufferDescriptor, BufferUsages, CommandEncoderDescriptor, ComputePassDescriptor, ComputePassTimestampWrites, Device, DeviceDescriptor, Dx12BackendOptions, Dx12Compiler, Error, ExperimentalFeatures, Extent3d, Features, GlBackendOptions, Instance, InstanceDescriptor, InstanceFlags, MapMode, MemoryHints, NoopBackendOptions, PollType, PowerPreference, QueryType, Queue, QueueDescriptor, Texture, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages, TextureViewDescriptor, Trace, VulkanBackendOptions};
 
 fn main() {
     let (variant, file_name) = match parse_args() {
@@ -92,16 +82,17 @@ fn create_resources() -> (Device, Queue) {
         flags: InstanceFlags::from_build_config().with_env(),
         memory_budget_thresholds: Default::default(),
         backend_options: BackendOptions {
-            gl: GlBackendOptions::default(),
+            gl: GlBackendOptions::from_env_or_default(),
             dx12: Dx12BackendOptions {
                 shader_compiler: Dx12Compiler::StaticDxc,
                 presentation_system: Dx12SwapchainKind::DxgiFromHwnd,
                 latency_waitable_object: Dx12UseFrameLatencyWaitableObject::Wait,
-                force_shader_model: ForceShaderModelToken::default(),
                 agility_sdk: None,
+                ..Dx12BackendOptions::from_env_or_default()
             }
-            .with_env(),
-            noop: NoopBackendOptions::default(),
+                .with_env(),
+            vulkan: VulkanBackendOptions::from_env_or_default(),
+            noop: NoopBackendOptions::from_env_or_default(),
         },
         display: None,
     });
@@ -118,6 +109,7 @@ fn create_resources() -> (Device, Queue) {
         label: Some("main device"),
         required_features: Features::TIMESTAMP_QUERY,
         required_limits: adapter.limits(),
+        default_queue: QueueDescriptor::default(),
         experimental_features: ExperimentalFeatures::disabled(),
         memory_hints: MemoryHints::MemoryUsage,
         trace: Trace::Off,
@@ -167,6 +159,7 @@ fn read_image_and_create_texture(
                 format: TextureFormat::Rgba16Float,
                 usage: TextureUsages::COPY_DST | TextureUsages::TEXTURE_BINDING,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             },
             TextureDataOrder::LayerMajor,
             rgba_f16_data.as_slice(),
@@ -187,6 +180,7 @@ fn read_image_and_create_texture(
                 format: TextureFormat::Rgba8Unorm,
                 usage: TextureUsages::COPY_DST | TextureUsages::TEXTURE_BINDING,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             },
             TextureDataOrder::LayerMajor,
             &rgba_image,

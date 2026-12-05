@@ -7,15 +7,7 @@ use block_compression::CompressionVariant;
 use half::f16;
 use image::ImageReader;
 use pollster::block_on;
-use wgpu::{
-    util::{DeviceExt, TextureDataOrder},
-    wgt::{Dx12SwapchainKind, Dx12UseFrameLatencyWaitableObject},
-    BackendOptions, Backends, Buffer, BufferDescriptor, BufferUsages, CommandEncoderDescriptor,
-    Device, DeviceDescriptor, Dx12BackendOptions, Dx12Compiler, Error, ExperimentalFeatures,
-    Extent3d, Features, ForceShaderModelToken, Instance, InstanceDescriptor, InstanceFlags, Limits,
-    MapMode, MemoryHints, PollType, PowerPreference, Queue, Texture, TextureDescriptor,
-    TextureDimension, TextureFormat, TextureUsages, Trace,
-};
+use wgpu::{util::{DeviceExt, TextureDataOrder}, wgt::{Dx12SwapchainKind, Dx12UseFrameLatencyWaitableObject}, BackendOptions, Backends, Buffer, BufferDescriptor, BufferUsages, CommandEncoderDescriptor, Device, DeviceDescriptor, Dx12BackendOptions, Dx12Compiler, Error, ExperimentalFeatures, Extent3d, Features, GlBackendOptions, Instance, InstanceDescriptor, InstanceFlags, Limits, MapMode, MemoryHints, NoopBackendOptions, PollType, PowerPreference, Queue, QueueDescriptor, Texture, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages, Trace, VulkanBackendOptions};
 
 #[inline]
 pub fn srgb_to_linear(srgb: u8) -> f64 {
@@ -37,15 +29,17 @@ pub fn create_wgpu_resources() -> (Device, Queue) {
             flags: InstanceFlags::from_build_config().with_env(),
             memory_budget_thresholds: Default::default(),
             backend_options: BackendOptions {
+                gl: GlBackendOptions::from_env_or_default(),
                 dx12: Dx12BackendOptions {
                     shader_compiler: Dx12Compiler::StaticDxc,
                     presentation_system: Dx12SwapchainKind::DxgiFromHwnd,
                     latency_waitable_object: Dx12UseFrameLatencyWaitableObject::Wait,
-                    force_shader_model: ForceShaderModelToken::default(),
                     agility_sdk: None,
+                    ..Dx12BackendOptions::from_env_or_default()
                 }
-                .with_env(),
-                ..Default::default()
+                    .with_env(),
+                vulkan: VulkanBackendOptions::from_env_or_default(),
+                noop: NoopBackendOptions::from_env_or_default(),
             },
             display: None,
         });
@@ -62,6 +56,7 @@ pub fn create_wgpu_resources() -> (Device, Queue) {
             label: Some("main device"),
             required_features: Features::default(),
             required_limits: Limits::default(),
+            default_queue: QueueDescriptor::default(),
             experimental_features: ExperimentalFeatures::disabled(),
             memory_hints: MemoryHints::Performance,
             trace: Trace::Off,
@@ -127,6 +122,7 @@ pub fn read_image_and_create_texture(
                 format: TextureFormat::Rgba16Float,
                 usage: TextureUsages::COPY_DST | TextureUsages::TEXTURE_BINDING,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             },
             TextureDataOrder::LayerMajor,
             rgba_f16_data.as_slice(),
@@ -147,6 +143,7 @@ pub fn read_image_and_create_texture(
                 format: TextureFormat::Rgba8Unorm,
                 usage: TextureUsages::COPY_DST | TextureUsages::TEXTURE_BINDING,
                 view_formats: &[],
+                texture_binding_view_dimension: None,
             },
             TextureDataOrder::LayerMajor,
             &rgba_image,
