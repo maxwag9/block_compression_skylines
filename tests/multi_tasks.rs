@@ -1,4 +1,4 @@
-use block_compression::*;
+use block_compression_skylines::*;
 use wgpu::{CommandEncoderDescriptor, ComputePassDescriptor, TextureViewDescriptor};
 
 use crate::common::{

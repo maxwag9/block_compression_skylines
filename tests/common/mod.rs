@@ -3,7 +3,7 @@ use std::{
     time::Duration,
 };
 
-use block_compression::CompressionVariant;
+use block_compression_skylines::CompressionVariant;
 use half::f16;
 use image::ImageReader;
 use pollster::block_on;

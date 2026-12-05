@@ -56,7 +56,7 @@ use crate::CompressionVariant;
 ///
 /// # Example
 /// ```
-/// use block_compression::{encode::compress_rgba8, CompressionVariant};
+/// use block_compression_skylines::{encode::compress_rgba8, CompressionVariant};
 ///
 /// let rgba_data = vec![0u8; 256 * 256 * 4]; // Your RGBA data
 /// let width = 256;
@@ -185,7 +185,7 @@ pub fn compress_rgba8(
 ///
 /// # Example
 /// ```
-/// use block_compression::{encode::compress_rgba16, BC6HSettings, CompressionVariant};
+/// use block_compression_skylines::{encode::compress_rgba16, BC6HSettings, CompressionVariant};
 /// use half::f16;
 ///
 /// let rgba_data = vec![f16::ZERO; 256 * 256 * 4]; // Your RGBA16 data

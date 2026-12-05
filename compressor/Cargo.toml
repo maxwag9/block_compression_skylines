@@ -7,7 +7,7 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-block_compression = { path = ".." }
+block_compression_skylines = { path = ".." }
 bytemuck = { workspace = true }
 ddsfile = { workspace = true }
 image = { workspace = true, features = ["bmp", "png", "tga"] }

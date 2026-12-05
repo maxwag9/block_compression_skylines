@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use block_compression::{
+use block_compression_skylines::{
     half::f16, BC6HSettings, BC7Settings, CompressionVariant, GpuBlockCompressor,
 };
 use bytemuck::cast_slice;

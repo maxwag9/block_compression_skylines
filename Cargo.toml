@@ -1,15 +1,15 @@
 [workspace.package]
-authors = ["Nils Hasenbanck <nils@hasenbanck.de>"]
+authors = ["Nils Hasenbanck <nils@hasenbanck.de>", "maxwag9"]
 edition = "2021"
 rust-version = "1.80"
 
 [package]
-name = "block_compression"
-description = "Texture block compression using WGPU compute shader"
-version = "0.11.0"
+name = "block_compression_skylines"
+description = "Texture block compression using WGPU compute shader, forked by maxwag9 for the newest wgpu version"
+version = "0.12.0"
 license = "MIT"
-documentation = "https://docs.rs/block_compression"
-repository = "https://github.com/hasenbanck/block_compression"
+documentation = "https://docs.rs/block_compression_skylines"
+repository = "https://github.com/maxwag9/block_compression_skylines"
 authors.workspace = true
 edition.workspace = true
 rust-version.workspace = true

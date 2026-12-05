@@ -1,4 +1,4 @@
-use block_compression::{
+use block_compression_skylines::{
     decode::decompress_blocks_as_rgba8, encode::compress_rgba8, BC6HSettings, BC7Settings,
     CompressionVariant, GpuBlockCompressor,
 };
